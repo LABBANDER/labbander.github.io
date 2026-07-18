@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LABBANDER — BandLab Course</title>
+<style>
+  :root{
+    --ink:#0A0A0A;
+    --panel:#111310;
+    --panel-2:#161911;
+    --acid:#C4F135;
+    --acid-dim:rgba(196,241,53,.14);
+    --acid-line:rgba(196,241,53,.35);
+    --white:#FFFFFF;
+    --gray:#9A9A92;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--white);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--acid);color:var(--ink)}
+
+  /* ---------- grid glow backdrop ---------- */
+  .backdrop{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(196,241,53,.08), transparent 60%),
+      repeating-linear-gradient(to right, rgba(255,255,255,.025) 0 1px, transparent 1px 80px),
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.02) 0 1px, transparent 1px 80px);
+  }
+  main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- hero ---------- */
+  header{padding:56px 0 8px;text-align:center}
+  .mark{display:flex;justify-content:center;margin-bottom:26px}
+  .eq{display:flex;align-items:flex-end;gap:12px;height:130px}
+  .eq span{
+    width:20px;background:var(--acid);border-radius:5px;
+    animation:pulse 1.4s ease-in-out infinite;
+    box-shadow:0 0 24px rgba(196,241,53,.35);
+  }
+  .eq span:nth-child(1){height:50%;animation-delay:.0s}
+  .eq span:nth-child(2){height:72%;animation-delay:.18s}
+  .eq span:nth-child(3){height:100%;animation-delay:.36s}
+  .eq span:nth-child(4){height:72%;animation-delay:.54s}
+  .eq span:nth-child(5){height:50%;animation-delay:.72s}
+  @keyframes pulse{
+    0%,100%{transform:scaleY(1)}
+    50%{transform:scaleY(.55)}
+  }
+  .eq span{transform-origin:bottom}
+
+  h1{
+    font-size:clamp(44px,8vw,84px);
+    letter-spacing:-.02em;line-height:1;
+  }
+  h1 b{font-weight:800}
+  h1 i{font-weight:300;font-style:normal;color:var(--white)}
+  .tagline{
+    margin-top:16px;color:var(--acid);
+    letter-spacing:.5em;text-indent:.5em;
+    font-size:clamp(11px,1.8vw,15px);font-weight:400;
+  }
+  .sub{
+    margin:22px auto 0;max-width:520px;color:var(--gray);
+    font-size:15px;line-height:1.6;
+  }
+
+  /* ---------- ticker ---------- */
+  .ticker{
+    margin:44px -20px 0;border-top:1px solid var(--acid-line);border-bottom:1px solid var(--acid-line);
+    overflow:hidden;white-space:nowrap;padding:10px 0;
+  }
+  .ticker-inner{display:inline-block;animation:slide 22s linear infinite;font-weight:800;font-size:13px;letter-spacing:.35em;color:var(--acid)}
+  .ticker-inner span{opacity:.45;margin:0 18px}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- tabs ---------- */
+  nav{
+    position:sticky;top:0;z-index:5;
+    background:rgba(10,10,10,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    margin:0 -20px;padding:14px 20px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .tabs{
+    display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;
+    max-width:1040px;margin:0 auto;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;cursor:pointer;border:1px solid rgba(255,255,255,.14);
+    background:transparent;color:var(--gray);
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.06em;
+    padding:10px 18px;border-radius:999px;
+    transition:all .22s ease;display:flex;align-items:center;gap:9px;
+  }
+  .tab small{
+    font-size:10px;font-weight:800;color:var(--acid);opacity:.75;letter-spacing:.1em;
+  }
+  .tab:hover{border-color:var(--acid-line);color:var(--white)}
+  .tab:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+  .tab.active{
+    background:var(--acid);border-color:var(--acid);color:var(--ink);
+    box-shadow:0 0 28px rgba(196,241,53,.35);
+  }
+  .tab.active small{color:var(--ink);opacity:.7}
+
+  /* ---------- panels ---------- */
+  section{padding:44px 0 70px}
+  .panel{display:none;animation:fadeUp .4s ease both}
+  .panel.show{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .mod-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+  .eyebrow{
+    color:var(--acid);font-size:11px;font-weight:800;letter-spacing:.35em;margin-bottom:10px;
+  }
+  .mod-head h2{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+  .mod-head p{color:var(--gray);max-width:560px;font-size:15px;line-height:1.6;margin-top:10px}
+
+  .open-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;
+    background:transparent;border:1px solid var(--acid);color:var(--acid);
+    text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.08em;
+    padding:13px 22px;border-radius:999px;transition:all .22s ease;
+  }
+  .open-btn:hover{background:var(--acid);color:var(--ink);box-shadow:0 0 28px rgba(196,241,53,.4)}
+  .open-btn svg{width:15px;height:15px}
+
+  .frame-wrap{
+    margin-top:26px;border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);
+    overflow:hidden;background:var(--panel);
+    box-shadow:0 22px 60px rgba(0,0,0,.5);
+  }
+  .frame-bar{
+    display:flex;align-items:center;gap:8px;padding:11px 16px;
+    background:var(--panel-2);border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .frame-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
+  .frame-bar i:first-child{background:var(--acid)}
+  .frame-bar em{margin-left:8px;font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--gray);font-weight:600}
+  iframe{display:block;width:100%;height:520px;border:0;background:#fff}
+
+  .hint{margin-top:14px;color:var(--gray);font-size:12.5px;line-height:1.6}
+  .hint a{color:var(--acid)}
+
+  footer{
+    border-top:1px solid rgba(255,255,255,.08);
+    padding:34px 20px 46px;text-align:center;color:var(--gray);font-size:12px;letter-spacing:.15em;
+  }
+  footer b{color:var(--acid);font-weight:800}
+
+  @media (max-width:640px){
+    header{padding-top:40px}
+    .eq{height:92px}
+    .eq span{width:14px;gap:8px}
+    iframe{height:440px}
+    section{padding-top:32px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .eq span,.ticker-inner{animation:none}
+    .panel{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<main>
+
+  <header>
+    <div class="mark" aria-hidden="true">
+      <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <h1><b>lab</b><i>bander</i></h1>
+    <div class="tagline">MAKE. RECORD. SHARE.</div>
+    <p class="sub">The complete BandLab course. Six modules that take you from a blank project to a released track — all on your phone or tablet.</p>
+  </header>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-inner">
+      MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>
+      MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>MAKE<span>//</span>RECORD<span>//</span>SHARE<span>//</span>
+    </div>
+  </div>
+
+  <nav aria-label="Course modules">
+    <div class="tabs" role="tablist">
+      <button class="tab active" role="tab" aria-selected="true" data-panel="p1"><small>A1</small>Setup</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p2"><small>02</small>Recording</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p3"><small>03</small>Vocals</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p4"><small>04</small>Beats</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p5"><small>05</small>Mixing</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p6"><small>06</small>Release</button>
+    </div>
+  </nav>
+
+  <section>
+
+    <div class="panel show" id="p1" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE A1</div>
+          <h2>Setup</h2>
+          <p>Install BandLab, create your account, and get comfortable in the Studio. Everything you need before you press record.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1lym2kvbj2tSBHGdNPCcjqhKY69epgCW3" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>A1 // SETUP</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1lym2kvbj2tSBHGdNPCcjqhKY69epgCW3#list" src="https://drive.google.com/embeddedfolderview?id=1lym2kvbj2tSBHGdNPCcjqhKY69epgCW3#list" title="Module A1 Setup files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="panel" id="p2" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE 02</div>
+          <h2>Recording</h2>
+          <p>Capture clean takes. Tracks, inputs, levels, and the habits that make every recording session count.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1yTIG-Sp3LPpq_N3NP1IIviECYvKJhlN2" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>02 // RECORDING</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1yTIG-Sp3LPpq_N3NP1IIviECYvKJhlN2#list" title="Module 2 Recording files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="panel" id="p3" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE 03</div>
+          <h2>Vocals</h2>
+          <p>Vocal chains, tuning, doubles, and ad-libs. Make your voice sit right in the track every time.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1n7yOu91UE5vNMn2QuGaL5pH_ugx9yuKW" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>03 // VOCALS</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1n7yOu91UE5vNMn2QuGaL5pH_ugx9yuKW#list" title="Module 3 Vocals files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="panel" id="p4" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE 04</div>
+          <h2>Beats</h2>
+          <p>Build beats from scratch with the drum machine, loops, and sampler. Rhythm first — everything else follows.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1D0JKvmIDDGKV5gx2-eFaUOoLojw3tnih" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>04 // BEATS</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1D0JKvmIDDGKV5gx2-eFaUOoLojw3tnih#list" title="Module 4 Beats files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="panel" id="p5" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE 05</div>
+          <h2>Mixing</h2>
+          <p>EQ, compression, effects, and balance. Turn a rough session into a track that sounds finished.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1JNZm-omorLckngUfwRlqDkUC4rwVkIjW" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>05 // MIXING</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1JNZm-omorLckngUfwRlqDkUC4rwVkIjW#list" title="Module 5 Mixing files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="panel" id="p6" role="tabpanel">
+      <div class="mod-head">
+        <div>
+          <div class="eyebrow">MODULE 06</div>
+          <h2>Release</h2>
+          <p>Master your track, create the artwork, and get it on streaming platforms. From your studio to the world.</p>
+        </div>
+        <a class="open-btn" href="https://drive.google.com/drive/folders/1vCSiLbAzihJfUjsUCKIkHI_IsshQl0FJ" target="_blank" rel="noopener">
+          OPEN IN DRIVE
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </a>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-bar"><i></i><i></i><i></i><em>06 // RELEASE</em></div>
+        <iframe data-src="https://drive.google.com/embeddedfolderview?id=1vCSiLbAzihJfUjsUCKIkHI_IsshQl0FJ#list" title="Module 6 Release files" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <p class="hint">Files not showing in the preview? Set each Drive folder to <b style="color:var(--acid)">"Anyone with the link — Viewer"</b> so students can see it without signing in, or use the Open in Drive button.</p>
+
+  </section>
+
+  <footer><b>LABBANDER</b> &nbsp;//&nbsp; MAKE. RECORD. SHARE.</footer>
+</main>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      panels.forEach(p => p.classList.remove('show'));
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected','true');
+      const panel = document.getElementById(tab.dataset.panel);
+      panel.classList.add('show');
+      // lazy-load the Drive embed the first time a tab opens
+      const frame = panel.querySelector('iframe');
+      if (frame && !frame.src) frame.src = frame.dataset.src;
+      window.scrollTo({ top: panel.closest('section').offsetTop - 80, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
